@@ -3,6 +3,10 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests:
     strategy:
@@ -28,3 +32,17 @@ jobs:
           python -m pip install .
           imikwon --version
           imikwon doctor
+      - name: Verify the installed package outside the checkout
+        working-directory: ${{ runner.temp }}
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          import sysconfig
+
+          check = "import imikwon; from pathlib import Path; import sysconfig; location = Path(imikwon.__file__).resolve(); assert location.is_relative_to(Path(sysconfig.get_path('purelib')).resolve()), location; print(location)"
+          subprocess.run([sys.executable, '-I', '-c', check], check=True)
+          subprocess.run([sys.executable, '-m', 'pip', 'check'], check=True)
+          command = Path(sysconfig.get_path('scripts')) / ('imikwon.exe' if sys.platform == 'win32' else 'imikwon')
+          subprocess.run([str(command), '--help'], check=True)
