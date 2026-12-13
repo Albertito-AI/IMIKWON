@@ -1,0 +1,10 @@
+{
+  "project": "IMIKWON",
+  "sources": [
+    "README.md",
+    "docs/MODEL.md",
+    "docs/COSTS.md",
+    "docs/VERIFICATION.md"
+  ],
+  "sample_query": "review cost"
+}
